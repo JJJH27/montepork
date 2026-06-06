@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    match /categories/{catId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(catId) && isValidCategory(incoming());
+    }
+
+    match /menuItems/{itemId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(itemId) && isValidMenuItem(incoming());
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(settingId) && isValidSettings(incoming());
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name']) 
+        && data.keys().size() <= 3
+        && data.id is string && data.id.size() <= 64
+        && data.name is string && data.name.size() <= 128
+        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 256));
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll(['id', 'name', 'price', 'subCategory'])
+        && data.keys().size() <= 8
+        && data.id is string && data.id.size() <= 64
+        && data.name is string && data.name.size() <= 128
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && data.subCategory is string && data.subCategory.size() <= 64
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('popular' in data) || data.popular is bool)
+        && (!('unit' in data) || (data.unit is string && data.unit.size() <= 64))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2000000));
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['id', 'rncHeader', 'phone', 'instagram'])
+        && data.id == 'global'
+        && data.rncHeader is string && data.rncHeader.size() <= 64
+        && data.phone is string && data.phone.size() <= 32
+        && data.instagram is string && data.instagram.size() <= 64
+        && (!('adminPasswordHash' in data) || (data.adminPasswordHash is string && data.adminPasswordHash.size() == 64))
+        && (!('bankAccounts' in data) || (data.bankAccounts is list && data.bankAccounts.size() <= 20));
+    }
+  }
+}

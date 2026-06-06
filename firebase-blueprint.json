@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "menuCategory": {
+      "title": "Menu Category",
+      "description": "A category section in the Monte Pork menu",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the section"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human readable name of the section"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Subheading catchphrase for the section"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "menuItem": {
+      "title": "Menu Item",
+      "description": "An individual recipe dish or beverage in Monte Pork",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the item"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the dish or beverage"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of ingredients and flavor"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in RD$"
+        },
+        "popular": {
+          "type": "boolean",
+          "description": "Flag indicating if this item is a crowd favorite"
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of sale (e.g. lb, 3 und)"
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "Category ID this item belongs to"
+        },
+        "image": {
+          "type": "string",
+          "description": "URL or Base64 representation of the image"
+        }
+      },
+      "required": ["id", "name", "price", "subCategory"]
+    },
+    "appSettings": {
+      "title": "Application Settings",
+      "description": "Global application properties and configurations",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier (usually 'global')"
+        },
+        "rncHeader": {
+          "type": "string",
+          "description": "RNC header printed on the transfer section"
+        },
+        "phone": {
+          "type": "string",
+          "description": "WhatsApp contact phone number"
+        },
+        "instagram": {
+          "type": "string",
+          "description": "Instagram corporate page path username"
+        },
+        "adminPasswordHash": {
+          "type": "string",
+          "description": "SHA-256 hash of the administrator password"
+        },
+        "bankAccounts": {
+          "type": "array",
+          "description": "Serialized list of transfer bank accounts"
+        }
+      },
+      "required": ["id", "rncHeader", "phone", "instagram"]
+    }
+  },
+  "firestore": {
+    "/categories/{catId}": {
+      "schema": "menuCategory",
+      "description": "Menu categories list"
+    },
+    "/menuItems/{itemId}": {
+      "schema": "menuItem",
+      "description": "Menu items list"
+    },
+    "/settings/{settingId}": {
+      "schema": "appSettings",
+      "description": "Global config or customization options"
+    }
+  }
+}
