@@ -28,16 +28,16 @@ export default function MenuItemCard({
   const isGuarnicion = item.subCategory === "guarniciones";
 
   // Dynamic high-resolution food images generated or selected for Monte Pork
-  const imageChicharron = "/src/assets/images/chicharron_hero_1780744755885.png";
-  const imageMofongo = "/src/assets/images/mofongo_plate_1780744771022.png";
-  const imageLonganiza = "/src/assets/images/longaniza_platter_1780745283643.png";
-  const imageSandwich = "/src/assets/images/pork_sandwich_1780745305132.png";
-  const imageTostones = "/src/assets/images/tostones_fry_1780745319842.png";
-  const imageCocktail = "/src/assets/images/rosa_drink_1780745335626.png";
-  const imageCeviche = "/src/assets/images/ceviche_chicharron_1780749606334.png";
-  const imageAlitas = "/src/assets/images/alitas_fritas_chicken_1780749621625.png";
-  const imageCatibias = "/src/assets/images/catibias_tacos_1780749636683.png";
-  const imageBeer = "/src/assets/images/presidente_cerveza_1780749650731.png";
+  const imageChicharron = "/images/chicharron_hero_1780744755885.png";
+  const imageMofongo = "/images/mofongo_plate_1780744771022.png";
+  const imageLonganiza = "/images/longaniza_platter_1780745283643.png";
+  const imageSandwich = "/images/pork_sandwich_1780745305132.png";
+  const imageTostones = "/images/tostones_fry_1780745319842.png";
+  const imageCocktail = "/images/rosa_drink_1780745335626.png";
+  const imageCeviche = "/images/ceviche_chicharron_1780749606334.png";
+  const imageAlitas = "/images/alitas_fritas_chicken_1780749621625.png";
+  const imageCatibias = "/images/catibias_tacos_1780749636683.png";
+  const imageBeer = "/images/presidente_cerveza_1780749650731.png";
 
   const getItemImage = () => {
     if (item.image) {

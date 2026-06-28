@@ -16,6 +16,8 @@ interface CartDrawerProps {
   onClearCart: () => void;
   onUpdateNotes: (itemId: string, notes: string) => void;
   whatsappPhone?: string;
+  storeName?: string;
+  storeSubtitle?: string;
 }
 
 export default function CartDrawer({
@@ -27,11 +29,14 @@ export default function CartDrawer({
   onClearCart,
   onUpdateNotes,
   whatsappPhone = "18498140019",
+  storeName = "MONTE PORK",
+  storeSubtitle = "El Más Crujiente de la Región",
 }: CartDrawerProps) {
   const [customerName, setCustomerName] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "takeout" | "table">("delivery");
   const [tableNumber, setTableNumber] = useState("");
   const [address, setAddress] = useState("");
+  const [errors, setErrors] = useState<{ customerName?: boolean; address?: boolean }>({});
 
   const subtotal = cart.reduce((acc, item) => acc + item.item.price * item.quantity, 0);
 
@@ -48,6 +53,26 @@ export default function CartDrawer({
   const handleSendWhatsApp = () => {
     if (cart.length === 0) return;
 
+    const newErrors: { customerName?: boolean; address?: boolean } = {};
+    if (!customerName.trim()) {
+      newErrors.customerName = true;
+    }
+    if (deliveryMethod === "delivery" && !address.trim()) {
+      newErrors.address = true;
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      // Automatically scroll to first error if possible
+      const errField = newErrors.customerName ? "cart-customer-name-field" : "cart-address-field";
+      const el = document.getElementById(errField);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus();
+      }
+      return;
+    }
+
     let itemsText = "";
     cart.forEach((cartItem) => {
       const itemNote = cartItem.notes ? `\n   _Nota: ${cartItem.notes}_` : "";
@@ -57,16 +82,22 @@ export default function CartDrawer({
 
     const deliveryLabel =
       deliveryMethod === "delivery"
-        ? `🚚 *Para Envío (Delivery)*\n📍 *Dirección:* ${address || "No especificada"}`
+        ? `🚚 *Para Envío (Delivery)*\n📍 *Dirección:* ${address}`
         : deliveryMethod === "takeout"
         ? `🎒 *Para Retirar (Takeout)*`
         : `🍽️ *Consumo en el Local*\n📌 *Mesa:* ${tableNumber || "No especificada"}`;
 
-    const formattedMessage = `🐷 *MONTE PORK* 🐷\n_El Más Crujiente de la Región_\n\n📱 *CLIENTE:* ${customerName || "Cliente Monte Pork"}\n${deliveryLabel}\n\n🛒 *DETALLE DEL PEDIDO:*\n===========================\n${itemsText}===========================\n*SUBTOTAL:* RD$ ${subtotal.toLocaleString()}\n⚠️ _Impuestos no incluidos_\n\n¡Muchas gracias! Espero mi confirmación del pedido. 🔥🍗`;
+    const formattedMessage = `🐷 *${storeName.toUpperCase()}* 🐷\n_${storeSubtitle}_\n\n📱 *CLIENTE:* ${customerName}\n${deliveryLabel}\n\n🛒 *DETALLE DEL PEDIDO:*\n===========================\n${itemsText}===========================\n*SUBTOTAL:* RD$ ${subtotal.toLocaleString()}\n⚠️ _Impuestos no incluidos_\n\n¡Muchas gracias! Espero mi confirmación del pedido. 🔥🍗`;
 
     const encodedMessage = encodeURIComponent(formattedMessage);
     const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodedMessage}`;
     window.open(whatsappUrl, "_blank");
+
+    // Clear the cart items since the order has already been executed/sent
+    onClearCart();
+
+    // Close the drawer
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -198,19 +229,42 @@ export default function CartDrawer({
 
                 {/* Logistics details for order */}
                 <div className="space-y-4 pt-4 border-t border-white/5">
-                  <span className="text-xs text-gray-400 uppercase tracking-widest font-display block">Información de Entrega</span>
+                  <span className="text-xs text-gray-400 uppercase tracking-widest font-display block mb-1">Información de Entrega</span>
                   
                   {/* Customer Name */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs text-gray-400 font-medium">Tu Nombre (Completo)</label>
+                  <div className="space-y-2 p-4 bg-primary/10 rounded-2xl border-l-4 border-[#E8005A] border-y border-r border-white/10 shadow-lg relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-[#E8005A]/5 rounded-full blur-xl pointer-events-none"></div>
+                    <label className="text-xs font-bold text-gray-200 block flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-white font-display uppercase tracking-wider text-[11px]">
+                        👤 Tu Nombre (Completo)
+                      </span>
+                      <span className="text-[10px] text-primary font-bold px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 animate-pulse">
+                        Obligatorio
+                      </span>
+                    </label>
                     <input
                       id="cart-customer-name-field"
                       type="text"
-                      className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-2.5 text-sm font-sans text-white focus:outline-none focus:border-primary placeholder-gray-600"
-                      placeholder="Ej. Juan Pérez"
+                      className={`w-full bg-black/45 border rounded-xl px-4 py-3 text-sm font-sans text-white focus:outline-none transition-all ${
+                        errors.customerName
+                          ? "border-red-500 ring-2 ring-red-500/20 focus:border-red-500"
+                          : "border-primary/40 focus:border-primary focus:ring-1 focus:ring-primary shadow-inner"
+                      }`}
+                      placeholder="Escribe tu nombre y apellido..."
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomerName(val);
+                        if (errors.customerName && val.trim()) {
+                          setErrors((prev) => ({ ...prev, customerName: false }));
+                        }
+                      }}
                     />
+                    {errors.customerName && (
+                      <p className="text-[11px] text-red-400 font-semibold animate-pulse mt-0.5 flex items-center gap-1">
+                        ⚠️ Por favor, ingresa tu nombre completo para continuar.
+                      </p>
+                    )}
                   </div>
 
                   {/* Delivery Method Tabs */}
@@ -220,7 +274,13 @@ export default function CartDrawer({
                       {(["delivery", "takeout", "table"] as const).map((method) => (
                         <button
                           key={method}
-                          onClick={() => setDeliveryMethod(method)}
+                          onClick={() => {
+                            setDeliveryMethod(method);
+                            setErrors((prev) => ({
+                              ...prev,
+                              address: method === "delivery" ? prev.address : false
+                            }));
+                          }}
                           className={`py-1.5 rounded-lg text-xs font-display font-bold transition-all cursor-pointer ${
                             deliveryMethod === method
                               ? "bg-primary text-white shadow-md shadow-primary/20"
@@ -235,16 +295,39 @@ export default function CartDrawer({
 
                   {/* Delivery Address or Table details dynamically shown */}
                   {deliveryMethod === "delivery" && (
-                    <div className="space-y-1.5 animate-fadeIn">
-                      <label className="text-xs text-gray-400 font-medium">Dirección de Envío</label>
+                    <div className="space-y-2 p-4 bg-primary/10 rounded-2xl border-l-4 border-[#E8005A] border-y border-r border-white/10 shadow-lg relative overflow-hidden animate-fadeIn">
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-[#E8005A]/5 rounded-full blur-xl pointer-events-none"></div>
+                      <label className="text-xs font-bold text-gray-200 block flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-white font-display uppercase tracking-wider text-[11px]">
+                          🚚 Dirección de Envío
+                        </span>
+                        <span className="text-[10px] text-primary font-bold px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 animate-pulse">
+                          Obligatorio
+                        </span>
+                      </label>
                       <textarea
                         id="cart-address-field"
                         rows={2}
-                        className="w-full bg-black/25 border border-white/10 rounded-xl px-4 py-2.5 text-sm font-sans text-white focus:outline-none focus:border-primary placeholder-gray-600 resize-none"
-                        placeholder="Calle, Número, Sector, Referencia"
+                        className={`w-full bg-black/45 border rounded-xl px-4 py-3 text-sm font-sans text-white focus:outline-none transition-all resize-none ${
+                          errors.address
+                            ? "border-red-500 ring-2 ring-red-500/20 focus:border-red-500"
+                            : "border-primary/40 focus:border-primary focus:ring-1 focus:ring-primary shadow-inner"
+                        }`}
+                        placeholder="Calle, Número, Sector, Referencia para el delivery..."
                         value={address}
-                        onChange={(e) => setAddress(e.target.value)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setAddress(val);
+                          if (errors.address && val.trim()) {
+                            setErrors((prev) => ({ ...prev, address: false }));
+                          }
+                        }}
                       ></textarea>
+                      {errors.address && (
+                        <p className="text-[11px] text-red-400 font-semibold animate-pulse mt-0.5 flex items-center gap-1">
+                          ⚠️ Por favor, ingresa la dirección para enviar tu pedido.
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -286,6 +369,13 @@ export default function CartDrawer({
                   </span>
                 </div>
               </div>
+
+              {/* Validation warning in case of block */}
+              {(errors.customerName || errors.address) && (
+                <div className="p-3 bg-red-600/10 border border-red-600/20 text-red-500 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 animate-pulse">
+                  <span>⚠️ Por favor completa los campos obligatorios.</span>
+                </div>
+              )}
 
               <button
                 id="cart-submit-btn"
